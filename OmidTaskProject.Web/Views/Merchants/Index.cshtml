@@ -1,0 +1,28 @@
+﻿@model IEnumerable<OmidTaskProject.Application.DTOs.MerchantDto>
+@{
+    ViewData["Title"] = "Merchants";
+}
+
+<h2>Merchants</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Website</th>
+            <th>Phone</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var m in Model)
+        {
+            <tr>
+                <td>@m.Title</td>
+                <td>@m.Website</td>
+                <td>@m.PhoneNumber</td>
+                <td><a asp-action="Details" asp-route-id="@m.Id">Details</a></td>
+            </tr>
+        }
+    </tbody>
+</table>

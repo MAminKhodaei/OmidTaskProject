@@ -1,8 +1,56 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model List<OmidTaskProject.Application.DTOs.MerchantDto>
+@{
+    ViewData["Title"] = "Dashboard";
+    var selectedMerchantId = ViewBag.SelectedMerchantId as string;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="row text-center">
+    <h2 class="mb-4">Welcome to OmidTaskProject Dashboard</h2>
 </div>
+
+@if (!string.IsNullOrEmpty(selectedMerchantId))
+{
+    <div class="alert alert-success">
+        Selected Merchant ID: <strong>@selectedMerchantId</strong>
+        <form asp-action="ClearMerchant" method="post" style="display:inline;">
+            <button type="submit" class="btn btn-sm btn-danger">Clear</button>
+        </form>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Requests</h5>
+                    <p class="card-text">View and manage service requests.</p>
+                    <a asp-controller="Request" asp-action="Index" asp-route-merchantId="@selectedMerchantId" class="btn btn-primary">Go</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="card-title">API Keys</h5>
+                    <p class="card-text">Manage API keys for this merchant.</p>
+                    <a asp-controller="ApiKey" asp-action="Index" asp-route-merchantId="@selectedMerchantId" class="btn btn-primary">Go</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <h4>Select a Merchant to manage:</h4>
+    <form asp-action="SelectMerchant" method="post">
+        <div class="form-group">
+            <select name="merchantId" class="form-control">
+                @foreach (var m in Model)
+                {
+                    <option value="@m.Id">@m.Title</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-success mt-2">Select</button>
+    </form>
+}

@@ -1,0 +1,35 @@
+﻿@using OmidTaskProject.Core.Entities
+@model OmidTaskProject.Application.DTOs.RequestDto
+@{
+    ViewData["Title"] = "Request Details";
+}
+
+<h2>Request Details</h2>
+
+<div>
+    <p><strong>Type:</strong> @Model.RequestTypeName</p>
+    <p><strong>Status:</strong> @Model.Status</p>
+    <p><strong>Content:</strong> @Model.Content</p>
+    <p><strong>Description:</strong> @Model.Description</p>
+</div>
+
+<h4>Events</h4>
+<ul>
+    @foreach (var e in Model.Events)
+    {
+        <li>@e.Timestamp.ToLocalTime(): @e.Description</li>
+    }
+</ul>
+
+
+@if (Model.Status != RequestStatus.Cancelled& Model.Status != RequestStatus.Completed)
+{
+    <form asp-action="Cancel" method="post">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <div class="form-group">
+            <label>Reason</label>
+            <input type="text" name="reason" class="form-control" />
+        </div>
+        <button type="submit" class="btn btn-danger">Cancel Request</button>
+    </form>
+}

@@ -1,31 +1,61 @@
-using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
-using OmidTaskProject.Web.Models;
+﻿using Microsoft.AspNetCore.Mvc;
+using OmidTaskProject.Application.DTOs;
+using System.Text.Json;
 
 namespace OmidTaskProject.Web.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly ILogger<HomeController> _logger;
+    private readonly IHttpClientFactory _http;
+    private readonly JsonSerializerOptions _jsonOptions = new() { PropertyNameCaseInsensitive = true };
 
-    public HomeController(ILogger<HomeController> logger)
+    public HomeController(IHttpClientFactory http)
     {
-        _logger = logger;
+        _http = http;
     }
 
-    public IActionResult Index()
+    private HttpClient CreateClient()
     {
-        return View();
+        var client = _http.CreateClient();
+        client.BaseAddress = new Uri("https://localhost:7128");
+        var token = HttpContext.Session.GetString("jwt");
+        if (!string.IsNullOrEmpty(token))
+            client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+        return client;
     }
 
-    public IActionResult Privacy()
+    public async Task<IActionResult> Index()
     {
-        return View();
+        // اگر Merchant انتخاب شده، مستقیم داشبورد Merchant رو نشون بده
+        var selectedMerchantId = HttpContext.Session.GetString("SelectedMerchantId");
+        if (!string.IsNullOrEmpty(selectedMerchantId))
+        {
+            ViewBag.SelectedMerchantId = selectedMerchantId;
+        }
+
+        // لیست Merchantها برای کاربر System
+        var client = CreateClient();
+        var res = await client.GetAsync("api/merchant");
+        var merchants = new List<MerchantDto>();
+        if (res.IsSuccessStatusCode)
+        {
+            var json = await res.Content.ReadAsStringAsync();
+            merchants = JsonSerializer.Deserialize<List<MerchantDto>>(json, _jsonOptions) ?? new();
+        }
+
+        return View(merchants);
     }
 
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
+    [HttpPost]
+    public IActionResult SelectMerchant(Guid merchantId)
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        HttpContext.Session.SetString("SelectedMerchantId", merchantId.ToString());
+        return RedirectToAction("Index");
+    }
+
+    public IActionResult ClearMerchant()
+    {
+        HttpContext.Session.Remove("SelectedMerchantId");
+        return RedirectToAction("Index");
     }
 }

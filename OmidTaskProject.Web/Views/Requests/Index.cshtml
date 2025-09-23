@@ -1,0 +1,30 @@
+﻿@model IEnumerable<OmidTaskProject.Application.DTOs.RequestDto>
+@{
+    ViewData["Title"] = "Requests";
+}
+
+<h2>Requests</h2>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Created At</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.RequestTypeName</td>
+                <td>@r.Status</td>
+                <td>@r.CreatedAt.ToLocalTime()</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-info btn-sm">Details</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
